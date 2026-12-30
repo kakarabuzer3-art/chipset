@@ -1,1 +1,29 @@
-{"dependencies":{"next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1","three":"^0.188.0"},"description":"Chipset Lithography Machine — interactive 3D EUV lithography simulator, Mask Lab and Verilog Chip Code Lab.","devDependencies":{"@types/node":"^24.0.0","@types/react":"^19.0.0","@types/react-dom":"^19.0.0","@types/three":"^0.188.0","typescript":"^7.1.2"},"engines":{"node":">=20.9.0"},"name":"chipset","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start","typecheck":"tsc --noEmit"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "description": "Chipset Lithography Machine \u2014 interactive 3D EUV lithography simulator, Mask Lab and Verilog Chip Code Lab.",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "name": "chipset",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "verify:uart": "node scripts/verify-uart.mjs"
+  },
+  "version": "1.1.0"
+}

@@ -192,6 +192,28 @@ section { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) cla
 .physics-results dd { margin: 4px 0; font-size: clamp(24px, 3vw, 34px); font-weight: 900; color: var(--cyan); }
 .physics-results small { color: var(--muted); }
 
+.layers-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr); gap: 18px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 6px; }
+.stack-layer {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  width: 100%; min-height: 52px; padding: 10px 18px; text-align: left;
+  border: 2px solid transparent; border-radius: 12px; color: #0a1428;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.stack-layer span { font-weight: 900; }
+.stack-layer small { font-weight: 700; opacity: 0.75; text-align: right; }
+.stack-layer:hover { transform: translateX(4px); }
+.stack-layer.active { border-color: #fff; transform: translateX(8px); }
+.yield-results { margin-top: 6px; padding: 0; border: 0; box-shadow: none; background: none; }
+.wafer-map-card {
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+.wafer-map { width: min(100%, 440px); height: auto; }
+
 .roadmap-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .roadmap-grid li {
   background: linear-gradient(180deg, var(--card-2), var(--card));
@@ -214,7 +236,9 @@ section { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) cla
 @media (max-width: 860px) {
   .topbar { flex-wrap: wrap; gap: 12px; }
   .topbar nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 4px; }
-  .hero, .labs, .physics-grid { grid-template-columns: 1fr; }
+  .hero, .labs, .physics-grid, .layers-grid { grid-template-columns: 1fr; }
+  .stack-layer { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .stack-layer small { text-align: left; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-grid { grid-template-columns: 1fr; }
   .steps { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }

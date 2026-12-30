@@ -5,7 +5,7 @@ import "./globals.css";
 const SITE_URL = "https://chipset-pied.vercel.app";
 const TITLE = "Chipset Lithography Machine — 3D EUV Simulator, Mask Lab & Chip Code Lab";
 const DESCRIPTION =
-  "Run an interactive 3D EUV lithography machine step by step, draw your own mask pattern, write Verilog chip code, and calculate resolution with real physics (k1·λ/NA).";
+  "Run an interactive 3D EUV lithography machine step by step, draw your own mask, explore the chip layer stack, simulate defect yield, write Verilog chip code, and calculate resolution with real physics (k1·λ/NA).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

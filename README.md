@@ -24,6 +24,12 @@ Every number in this project is labelled measured, estimated, or simulated.
   run the educational simulator, download the `.v` file.
 - **Physics Calculator** — Rayleigh resolution `CD = k1 · λ / NA`, depth of
   focus, and an educational throughput estimate.
+- **Layer Stack** — tap each chip layer (substrate → gate → metal → pads) and
+  see what it does and how lithography makes it.
+- **Yield Lab** — defect density, die size and wafer cost sliders with a wafer
+  map: Poisson/Murphy yield, good dies, cost per good die.
+- **RTL** (`rtl/`) — first real chip block: synthesizable Verilog UART
+  transmitter with testbench. See [rtl/README.md](rtl/README.md).
 - **Factory Roadmap** — simulator → chip design → MPW shuttle → package/test → product.
 
 ## Stack

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { PROCESS_STEPS, depthOfFocusNm, resolutionNm, throughputEstimate } from "@/lib/physics";
 import { VERILOG_PRESETS, simulatePreset } from "@/lib/verilog";
+import { CHIP_LAYERS, diesPerWafer, murphyYield, poissonYield } from "@/lib/yield";
 
 const Machine3D = dynamic(() => import("./Machine3D"), {
   ssr: false,
@@ -42,6 +43,11 @@ export default function LithographyStudio() {
   const [k1, setK1] = useState(0.3);
   const [dose, setDose] = useState(30);
 
+  const [layerIndex, setLayerIndex] = useState(2);
+  const [defectDensity, setDefectDensity] = useState(0.5);
+  const [dieArea, setDieArea] = useState(100);
+  const [waferCost, setWaferCost] = useState(10000);
+
   const [presetId, setPresetId] = useState(VERILOG_PRESETS[0].id);
   const [code, setCode] = useState(VERILOG_PRESETS[0].code);
   const [ran, setRan] = useState(false);
@@ -63,6 +69,29 @@ export default function LithographyStudio() {
   const resolution = resolutionNm(k1, wavelength, na);
   const dof = depthOfFocusNm(wavelength, na);
   const throughput = throughputEstimate(dose);
+  const layer = CHIP_LAYERS[layerIndex];
+  const dieAreaCm2 = dieArea / 100;
+  const yieldPoisson = poissonYield(defectDensity, dieAreaCm2);
+  const yieldMurphy = murphyYield(defectDensity, dieAreaCm2);
+  const grossDies = diesPerWafer(dieArea);
+  const goodDies = Math.floor(grossDies * yieldMurphy);
+  const costPerGoodDie = goodDies > 0 ? waferCost / goodDies : 0;
+  // Deterministic wafer map: seeded pseudo-random so the picture is stable while sliding.
+  const waferMap = useMemo(() => {
+    let seed = 1234567;
+    const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const cells: { x: number; y: number; good: boolean }[] = [];
+    const side = Math.max(6, Math.min(18, Math.round(300 / Math.sqrt(dieArea))));
+    for (let r = 0; r < side; r++) {
+      for (let c = 0; c < side; c++) {
+        const x = (c / (side - 1)) * 2 - 1;
+        const y = (r / (side - 1)) * 2 - 1;
+        if (Math.hypot(x, y) > 0.96) continue;
+        cells.push({ x, y, good: rand() < yieldMurphy });
+      }
+    }
+    return cells;
+  }, [dieArea, yieldMurphy]);
 
   const paint = (index: number, value?: boolean) => {
     setPattern((prev) => {
@@ -102,6 +131,8 @@ export default function LithographyStudio() {
           <a href="#mask-lab">Mask Lab</a>
           <a href="#code-lab">Chip Code Lab</a>
           <a href="#physics">Physics</a>
+          <a href="#layers">Layer Stack</a>
+          <a href="#yield">Yield Lab</a>
           <a href="#roadmap">Factory Roadmap</a>
         </nav>
         <a className="btn btn-primary btn-small" href="#studio">Run the machine</a>
@@ -322,6 +353,93 @@ export default function LithographyStudio() {
             <div><dt>Throughput estimate</dt><dd>~{throughput} wafers/hour</dd><small>Educational estimate anchored to public NXE-class figures</small></div>
             <div><dt>Why EUV wins</dt><dd>{(193 / 13.5).toFixed(1)}× shorter λ</dd><small>Shorter wavelength prints smaller features at the same NA</small></div>
           </dl>
+        </div>
+      </section>
+
+      <section className="layers" id="layers" aria-labelledby="layers-heading">
+        <div className="section-head">
+          <h2 id="layers-heading">Layer Stack — One Chip, Many Floors</h2>
+          <p>A chip is a building. The 7 lithography steps repeat for every floor. Tap any layer to see what it does. Simple first, detail after.</p>
+        </div>
+        <div className="layers-grid">
+          <div className="stack" role="listbox" aria-label="Chip layers, top to bottom">
+            {[...CHIP_LAYERS].reverse().map((l) => {
+              const index = CHIP_LAYERS.indexOf(l);
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  role="option"
+                  aria-selected={index === layerIndex}
+                  className={index === layerIndex ? "stack-layer active" : "stack-layer"}
+                  style={{ background: `linear-gradient(180deg, ${l.color}dd, ${l.color}88)` }}
+                  onClick={() => setLayerIndex(index)}
+                >
+                  <span>{l.name}</span>
+                  <small>{l.material} · {l.thickness}</small>
+                </button>
+              );
+            })}
+          </div>
+          <article className="inspector" aria-live="polite">
+            <p className="eyebrow">Layer {layerIndex + 1} of {CHIP_LAYERS.length}</p>
+            <h3>{layer.name}</h3>
+            <p className="inspector-simple">{layer.simple}</p>
+            <h4>How lithography makes it</h4>
+            <p>{layer.litho}</p>
+            <p className="param-chip">{layer.material} · {layer.thickness}</p>
+            <p className="progress-label">Educational stack, simplified. A real advanced chip has 50–100+ lithography layers.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="yield" id="yield" aria-labelledby="yield-heading">
+        <div className="section-head">
+          <h2 id="yield-heading">Yield Lab — Why Clean Rooms Cost Billions</h2>
+          <p>One dust particle can kill a chip. Move the sliders and watch good chips, bad chips and cost change. Green = good die, red = killed by a defect.</p>
+        </div>
+        <div className="physics-grid">
+          <div className="controls">
+            <label className="control">
+              <span>Defect density — <strong>{defectDensity.toFixed(2)} defects/cm²</strong></span>
+              <input type="range" min={0} max={2} step={0.05} value={defectDensity} onChange={(e) => setDefectDensity(Number(e.target.value))} />
+              <small>Advanced fabs fight to stay near 0.1 or below. 0 = perfect, impossible in real life.</small>
+            </label>
+            <label className="control">
+              <span>Die size — <strong>{dieArea} mm²</strong></span>
+              <input type="range" min={25} max={400} step={5} value={dieArea} onChange={(e) => setDieArea(Number(e.target.value))} />
+              <small>Bigger die = more area for a defect to land on = lower yield. This is why giant AI chips are expensive.</small>
+            </label>
+            <label className="control">
+              <span>Processed wafer cost — <strong>${waferCost.toLocaleString()}</strong></span>
+              <input type="range" min={2000} max={30000} step={500} value={waferCost} onChange={(e) => setWaferCost(Number(e.target.value))} />
+              <small>Advanced-node wafer, educational estimate.</small>
+            </label>
+            <dl className="physics-results yield-results">
+              <div><dt>Yield (Murphy model)</dt><dd>{(yieldMurphy * 100).toFixed(1)}%</dd><small>Poisson model: {(yieldPoisson * 100).toFixed(1)}%</small></div>
+              <div><dt>Dies per 300mm wafer</dt><dd>{grossDies}</dd><small>Before defects</small></div>
+              <div><dt>Good dies</dt><dd>{goodDies}</dd><small>What you can actually sell</small></div>
+              <div><dt>Cost per good die</dt><dd>${costPerGoodDie.toFixed(2)}</dd><small>Wafer cost ÷ good dies</small></div>
+            </dl>
+          </div>
+          <div className="wafer-map-card">
+            <svg viewBox="-1.05 -1.05 2.1 2.1" className="wafer-map" role="img" aria-label={`Wafer map, about ${(yieldMurphy * 100).toFixed(0)} percent good dies`}>
+              <circle cx="0" cy="0" r="1" fill="#0a1428" stroke="#38e1ff" strokeWidth="0.015" />
+              {waferMap.map((cell, i) => (
+                <rect
+                  key={i}
+                  x={cell.x - 0.045}
+                  y={cell.y - 0.045}
+                  width="0.09"
+                  height="0.09"
+                  rx="0.015"
+                  fill={cell.good ? "#3ddc97" : "#ff6b7a"}
+                  opacity="0.9"
+                />
+              ))}
+            </svg>
+            <p className="lab-result">Wafer map is a seeded illustration of the Murphy yield, not a measurement. Models: Poisson Y = e^(−D₀A), Murphy Y = ((1−e^(−D₀A))/(D₀A))².</p>
+          </div>
         </div>
       </section>
 
