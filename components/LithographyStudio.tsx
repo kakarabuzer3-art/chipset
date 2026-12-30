@@ -133,6 +133,7 @@ export default function LithographyStudio() {
           <small>Lithography Machine</small>
         </a>
         <nav aria-label="Main">
+          <a href="#basics">Chip Basics</a>
           <a href="#studio">3D Studio</a>
           <a href="#mask-lab">Mask Lab</a>
           <a href="#code-lab">Chip Code Lab</a>
@@ -155,8 +156,8 @@ export default function LithographyStudio() {
             and write real Verilog chip code — the first honest step toward a chip of your own.
           </p>
           <div className="hero-actions">
-            <a className="btn btn-primary" href="#studio">▶ Start exposure</a>
-            <a className="btn btn-ghost" href="#code-lab">Write chip code</a>
+            <a className="btn btn-primary" href="#basics">New here? Start with basics</a>
+            <a className="btn btn-ghost" href="#studio">▶ Start exposure</a>
           </div>
           <dl className="hero-stats">
             <div><dt>13.5 nm</dt><dd>EUV wavelength</dd></div>
@@ -173,6 +174,40 @@ export default function LithographyStudio() {
             and prepare a design a real foundry can fabricate.
           </p>
         </aside>
+      </section>
+
+      <section className="basics" id="basics" aria-labelledby="basics-heading">
+        <div className="section-head">
+          <h2 id="basics-heading">Chip Basics — Start Here, Zero Knowledge Needed</h2>
+          <p>Only know the word “chip”? Perfect. Six small ideas, in order. Read top to bottom once, and the whole factory below will make sense.</p>
+        </div>
+        <ol className="basics-grid">
+          <li>
+            <strong>1. A chip is a tiny city of switches</strong>
+            <p>Your phone thinks with a chip. Inside are billions of <em>transistors</em> — switches so small they turn on and off billions of times per second. On = 1, off = 0. Every photo, game and message is just those switches flipping.</p>
+          </li>
+          <li>
+            <strong>2. It starts as sand</strong>
+            <p>Sand is mostly silicon. Purified silicon is melted and grown into a crystal, then sliced into a round plate called a <em>wafer</em> (300 mm wide, like a dinner plate). Hundreds of chips are built on one wafer, then cut apart.</p>
+          </li>
+          <li>
+            <strong>3. Taiwan makes the chips: TSMC</strong>
+            <p>TSMC in Taiwan is the world’s biggest chip factory company. Apple and NVIDIA design chips, but TSMC manufactures most of the advanced ones. That is why the whole world watches Taiwan.</p>
+          </li>
+          <li>
+            <strong>4. ASML makes the machine</strong>
+            <p>TSMC does not build its most important machine. ASML in the Netherlands builds the <em>EUV lithography machine</em> — it prints the switch pattern onto the wafer using extreme ultraviolet light, like a camera printing a photo, but billions of times smaller.</p>
+          </li>
+          <li>
+            <strong>5. Printing layer by layer</strong>
+            <p>One print is not a chip. The wafer goes through print → develop → etch again and again, 50 to 100+ layers: switches at the bottom, wires above them, like floors of a building. Every layer must land exactly on the one below — that alignment is called <em>overlay</em>.</p>
+          </li>
+          <li>
+            <strong>6. First design in code, then manufacture</strong>
+            <p>Nobody draws billions of switches by hand. Engineers write the chip in code (Verilog), test it in simulation, and only then does a factory print it. That is exactly our path here: simulator first, chip code second, real fabrication last.</p>
+          </li>
+        </ol>
+        <p className="lab-result">Your turn: scroll to the 3D Studio and press through the 7 steps. You already know the story — now watch the machine do it.</p>
       </section>
 
       <section className="studio" id="studio" aria-labelledby="studio-heading">

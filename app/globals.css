@@ -218,6 +218,20 @@ section { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) cla
 .verdict-warn { color: var(--gold) !important; }
 .verdict-fail { color: var(--red) !important; }
 
+.basics-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+}
+.basics-grid li {
+  background: linear-gradient(160deg, rgba(56,225,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+}
+.basics-grid strong { display: block; font-size: 1.05rem; margin-bottom: 8px; }
+.basics-grid p { margin: 0; color: var(--muted); line-height: 1.6; }
+.basics-grid em { color: var(--cyan); font-style: normal; font-weight: 700; }
+@media (max-width: 1100px) { .basics-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .basics-grid { grid-template-columns: 1fr; } }
+
 .roadmap-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .roadmap-grid li {
   background: linear-gradient(180deg, var(--card-2), var(--card));
