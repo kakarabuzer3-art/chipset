@@ -28,8 +28,11 @@ Every number in this project is labelled measured, estimated, or simulated.
   see what it does and how lithography makes it.
 - **Yield Lab** — defect density, die size and wafer cost sliders with a wafer
   map: Poisson/Murphy yield, good dies, cost per good die.
-- **RTL** (`rtl/`) — first real chip block: synthesizable Verilog UART
-  transmitter with testbench. See [rtl/README.md](rtl/README.md).
+- **Overlay Lab** — shift alignment X/Y and dose error; watch the via land
+  or miss its pad with a PASS/WARN/FAIL verdict.
+- **RTL** (`rtl/`) — real chip blocks: synthesizable Verilog UART transmitter
+  and receiver with testbenches and a TX→RX loopback test.
+  See [rtl/README.md](rtl/README.md).
 - **Factory Roadmap** — simulator → chip design → MPW shuttle → package/test → product.
 
 ## Stack

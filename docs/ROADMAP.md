@@ -12,11 +12,12 @@ first real chip fabricated. In that order. No step is skipped or faked.
 - [x] Physics calculator (Rayleigh resolution, depth of focus, throughput estimate)
 - [x] Layer stack view: substrate → gate → contacts → metal/via → pads (v1.1)
 - [x] Defect/yield simulator: Poisson/Murphy yield, wafer map, cost per good die (v1.1)
-- [ ] Overlay error + dose variation simulator
+- [x] Overlay error + dose variation simulator (v1.2)
 
 ## Phase 2 — Chip design in code
 
 - [x] First RTL block: UART transmitter + testbench in `rtl/` (v1.1)
+- [x] UART receiver + TX→RX loopback testbench (v1.2)
 - Learn RTL design properly: combinational, sequential, FSM, datapath
 - Open-source flow: Yosys (synthesis) → OpenROAD (place & route) → Sky130 PDK
 - Design a small real block: UART, SPI controller, or a tiny RISC-V core

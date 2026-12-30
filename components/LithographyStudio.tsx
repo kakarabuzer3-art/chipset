@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { PROCESS_STEPS, depthOfFocusNm, resolutionNm, throughputEstimate } from "@/lib/physics";
 import { VERILOG_PRESETS, simulatePreset } from "@/lib/verilog";
 import { CHIP_LAYERS, diesPerWafer, murphyYield, poissonYield } from "@/lib/yield";
+import { overlayBudgetNm, overlayResult } from "@/lib/overlay";
 
 const Machine3D = dynamic(() => import("./Machine3D"), {
   ssr: false,
@@ -47,6 +48,9 @@ export default function LithographyStudio() {
   const [defectDensity, setDefectDensity] = useState(0.5);
   const [dieArea, setDieArea] = useState(100);
   const [waferCost, setWaferCost] = useState(10000);
+  const [overlayX, setOverlayX] = useState(2);
+  const [overlayY, setOverlayY] = useState(1);
+  const [doseError, setDoseError] = useState(0);
 
   const [presetId, setPresetId] = useState(VERILOG_PRESETS[0].id);
   const [code, setCode] = useState(VERILOG_PRESETS[0].code);
@@ -77,6 +81,8 @@ export default function LithographyStudio() {
   const goodDies = Math.floor(grossDies * yieldMurphy);
   const costPerGoodDie = goodDies > 0 ? waferCost / goodDies : 0;
   // Deterministic wafer map: seeded pseudo-random so the picture is stable while sliding.
+  const overlay = overlayResult(overlayX, overlayY, 40, 24, doseError, 24);
+  const overlayBudget = overlayBudgetNm(1.2, 0.8, 0.6, 1.0);
   const waferMap = useMemo(() => {
     let seed = 1234567;
     const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -133,6 +139,7 @@ export default function LithographyStudio() {
           <a href="#physics">Physics</a>
           <a href="#layers">Layer Stack</a>
           <a href="#yield">Yield Lab</a>
+          <a href="#overlay">Overlay Lab</a>
           <a href="#roadmap">Factory Roadmap</a>
         </nav>
         <a className="btn btn-primary btn-small" href="#studio">Run the machine</a>
@@ -439,6 +446,49 @@ export default function LithographyStudio() {
               ))}
             </svg>
             <p className="lab-result">Wafer map is a seeded illustration of the Murphy yield, not a measurement. Models: Poisson Y = e^(−D₀A), Murphy Y = ((1−e^(−D₀A))/(D₀A))².</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="overlay" id="overlay" aria-labelledby="overlay-heading">
+        <div className="section-head">
+          <h2 id="overlay-heading">Overlay Lab — Land the Via on the Pad</h2>
+          <p>Every new layer must land exactly on the layer below. Shift the alignment and watch the via (cyan circle) slide off its pad. Simple rule: land = chip works, miss = chip dead.</p>
+        </div>
+        <div className="physics-grid">
+          <div className="controls">
+            <label className="control">
+              <span>Overlay error X — <strong>{overlayX.toFixed(1)} nm</strong></span>
+              <input type="range" min={-12} max={12} step={0.5} value={overlayX} onChange={(e) => setOverlayX(Number(e.target.value))} />
+              <small>Advanced scanners hold total overlay near 1–2 nm.</small>
+            </label>
+            <label className="control">
+              <span>Overlay error Y — <strong>{overlayY.toFixed(1)} nm</strong></span>
+              <input type="range" min={-12} max={12} step={0.5} value={overlayY} onChange={(e) => setOverlayY(Number(e.target.value))} />
+            </label>
+            <label className="control">
+              <span>Dose error — <strong>{doseError > 0 ? "+" : ""}{doseError}%</strong></span>
+              <input type="range" min={-20} max={20} step={1} value={doseError} onChange={(e) => setDoseError(Number(e.target.value))} />
+              <small>More dose prints a thinner line (positive resist, simplified sensitivity).</small>
+            </label>
+            <dl className="physics-results yield-results">
+              <div><dt>Verdict</dt><dd className={`verdict-${overlay.verdict.toLowerCase()}`}>{overlay.verdict}</dd><small>{overlay.simple}</small></div>
+              <div><dt>Total overlay</dt><dd>{overlay.overlayNm.toFixed(1)} nm</dd><small>Budget example (stage+lens+mask+wafer RSS): {overlayBudget.toFixed(1)} nm</small></div>
+              <div><dt>Landing margin</dt><dd>{overlay.marginNm.toFixed(1)} nm</dd><small>Pad 40 nm, via 24 nm, margin 8 nm per side before shift</small></div>
+              <div><dt>Printed line width</dt><dd>{overlay.printedCdNm.toFixed(1)} nm</dd><small>Target 24 nm, overlap approx. {overlay.overlapPct}%</small></div>
+            </dl>
+          </div>
+          <div className="wafer-map-card">
+            <svg viewBox="-62 -62 124 124" className="wafer-map" role="img" aria-label={`Via shifted ${overlay.overlayNm.toFixed(1)} nanometres, verdict ${overlay.verdict}`}>
+              <rect x="-40" y="-40" width="80" height="80" rx="6" fill="#f2b544" opacity="0.85" />
+              <rect x="-40" y="-40" width="80" height="80" rx="6" fill="none" stroke="#fff" strokeWidth="1" strokeDasharray="4 3" />
+              <line x1="-55" y1="0" x2="55" y2="0" stroke="#38e1ff" strokeWidth="0.7" opacity="0.5" />
+              <line x1="0" y1="-55" x2="0" y2="55" stroke="#38e1ff" strokeWidth="0.7" opacity="0.5" />
+              <circle cx={overlayX * 2} cy={overlayY * 2} r="24" fill="#38e1ff" opacity="0.9" />
+              <circle cx={overlayX * 2} cy={overlayY * 2} r="24" fill="none" stroke="#fff" strokeWidth="1.2" />
+              <circle cx={overlayX * 2} cy={overlayY * 2} r="2.5" fill="#04121c" />
+            </svg>
+            <p className="lab-result">Gold square = pad below (40 nm). Cyan circle = via from the layer above (24 nm). Educational model, labelled estimate — real overlay is measured on alignment marks across the whole wafer.</p>
           </div>
         </div>
       </section>

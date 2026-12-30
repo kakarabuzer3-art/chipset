@@ -214,6 +214,10 @@ section { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) cla
 }
 .wafer-map { width: min(100%, 440px); height: auto; }
 
+.verdict-pass { color: var(--green) !important; }
+.verdict-warn { color: var(--gold) !important; }
+.verdict-fail { color: var(--red) !important; }
+
 .roadmap-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .roadmap-grid li {
   background: linear-gradient(180deg, var(--card-2), var(--card));

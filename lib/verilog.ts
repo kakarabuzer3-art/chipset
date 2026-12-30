@@ -96,6 +96,59 @@ endmodule
 endmodule
 `,
   },
+  {
+    id: "uart-rx",
+    name: "UART Receiver",
+    simple: "Listens on one wire, samples each bit at its centre, rebuilds the byte. Full design in rtl/uart_rx.v.",
+    code: `module uart_rx #(
+  parameter CLKS_PER_BIT = 434  // 50 MHz / 115200 baud
+) (
+  input  wire       clk,
+  input  wire       rst_n,
+  input  wire       rx,
+  output reg  [7:0] data,
+  output reg        data_valid,
+  output reg        framing_error
+);
+  localparam IDLE = 0, START = 1, DATA = 2, STOP = 3;
+  reg [1:0]  state;
+  reg [15:0] clk_count;
+  reg [2:0]  bit_index;
+  reg [7:0]  shift;
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      state <= IDLE; data_valid <= 1'b0;
+      framing_error <= 1'b0; data <= 8'd0;
+    end else begin
+      data_valid <= 1'b0;
+      case (state)
+        IDLE: if (rx == 1'b0) begin
+          clk_count <= 0; state <= START;
+        end
+        START: if (clk_count == CLKS_PER_BIT/2 - 1) begin
+          clk_count <= 0;
+          state <= (rx == 1'b0) ? DATA : IDLE;
+        end else clk_count <= clk_count + 1;
+        DATA: if (clk_count == CLKS_PER_BIT - 1) begin
+          clk_count <= 0;
+          shift[bit_index] <= rx;  // centre sample
+          if (bit_index == 7) begin
+            bit_index <= 0; state <= STOP;
+          end else bit_index <= bit_index + 1;
+        end else clk_count <= clk_count + 1;
+        STOP: if (clk_count == CLKS_PER_BIT - 1) begin
+          clk_count <= 0; state <= IDLE;
+          data <= shift;
+          data_valid <= (rx == 1'b1);
+          framing_error <= (rx != 1'b1);
+        end else clk_count <= clk_count + 1;
+      endcase
+    end
+  end
+endmodule
+`,
+  },
 ];
 
 export type SimResult = {
@@ -143,6 +196,17 @@ export function simulatePreset(presetId: string, code: string): SimResult {
     const bits = [0, ...Array.from({ length: 8 }, (_, i) => (byte >> i) & 1), 1];
     const rows = bits.map((bit, i) => [String(i), labels[i], String(bit), i === 0 ? "line pulled low" : i === 9 ? "line back to idle" : `data bit ${i - 1} of 'A' (0x41)`]);
     return { ok, messages, headers: ["bit #", "meaning", "tx line", "note"], rows };
+  }
+  if (presetId === "uart-rx") {
+    // Receive 'A' (0x41): sample start, d0..d7 at bit centre, then stop.
+    const byte = 0x41;
+    const rows: string[][] = [["IDLE", "rx falls to 0", "start detected"]];
+    rows.push(["START", "half bit later, rx still 0", "real start, not noise"]);
+    for (let i = 0; i < 8; i++) {
+      rows.push(["DATA", `sample d${i} at centre = ${(byte >> i) & 1}`, `shift[${i}] stored`]);
+    }
+    rows.push(["STOP", "rx = 1", "data = 0x41 'A', data_valid pulse"]);
+    return { ok, messages, headers: ["state", "what receiver sees", "result"], rows };
   }
   const rows: string[][] = [];
   for (let tick = 0; tick < 16; tick++) {

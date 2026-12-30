@@ -8,6 +8,7 @@ each with a testbench. Small first, correct first.
 | Block | File | What it does | Test |
 |---|---|---|---|
 | UART transmitter | `uart_tx.v` | Sends one byte as start + 8 data + stop bits | `uart_tx_tb.v` sends `0x41` ('A') and checks all 10 frame bits |
+| UART receiver | `uart_rx.v` | Centre-samples each bit, rebuilds the byte, flags framing errors | `uart_loopback_tb.v` wires TX→RX and checks `0x41`, `0x4B`, `0x00`, `0xFF` |
 
 ## Concept, simple words
 
@@ -39,7 +40,7 @@ itself. The Verilog PASS claim needs the Icarus run above.
 
 ## Next blocks
 
-1. `uart_rx.v` — receiver with mid-bit sampling
+1. ~~`uart_rx.v` — receiver with mid-bit sampling~~ done in v1.2
 2. `spi_master.v` — SPI controller
 3. Tiny RISC-V core (RV32I subset) — the real Phase 2 target
 4. Synthesis with Yosys → place & route with OpenROAD → Sky130 PDK → GDS
