@@ -36,7 +36,7 @@ export default function ChipInfo() {
         <input
           className="info-search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => { setQuery(e.target.value); if (e.target.value.trim()) setCat("All"); }}
           placeholder="Search chip info… try TSMC, wafer, yield"
           aria-label="Search chip info"
         />
