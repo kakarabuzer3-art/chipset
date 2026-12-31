@@ -8,6 +8,7 @@ import { CHIP_LAYERS, diesPerWafer, murphyYield, poissonYield } from "@/lib/yiel
 import { overlayBudgetNm, overlayResult } from "@/lib/overlay";
 import ChipLab from "@/components/ChipLab";
 import MachineLab from "@/components/MachineLab";
+import ChipInfo from "@/components/ChipInfo";
 
 const Machine3D = dynamic(() => import("./Machine3D"), {
   ssr: false,
@@ -138,6 +139,7 @@ export default function LithographyStudio() {
           <a href="#basics">Chip Basics</a>
           <a href="#chip-lab">Chip Lab</a>
           <a href="#machine-lab">Machine Lab</a>
+          <a href="#chip-info">Chip Info</a>
           <a href="#studio">3D Studio</a>
           <a href="#mask-lab">Mask Lab</a>
           <a href="#code-lab">Chip Code Lab</a>
@@ -213,6 +215,8 @@ export default function LithographyStudio() {
         </ol>
         <p className="lab-result">Your turn: scroll to the 3D Studio and press through the 7 steps. You already know the story — now watch the machine do it.</p>
       </section>
+
+      <ChipInfo />
 
       <MachineLab />
 

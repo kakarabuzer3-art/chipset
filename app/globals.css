@@ -329,6 +329,39 @@ section { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) cla
 .spec-table dd { margin: 0; font-weight: 800; color: var(--cyan); text-align: right; }
 @media (max-width: 1100px) { .machine-grid { grid-template-columns: 1fr; } }
 
+.info-tools { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.info-search {
+  font: inherit; flex: 1; min-width: 240px; padding: 13px 18px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--text);
+}
+.info-cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.info-count { color: var(--gold); font-weight: 700; }
+.info-grid-wrap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; align-items: start; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.info-tile {
+  font: inherit; cursor: pointer; text-align: left; color: var(--text);
+  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px;
+  display: flex; flex-direction: column; gap: 4px; min-height: 104px;
+}
+.info-tile:hover { border-color: rgba(56,225,255,0.6); }
+.info-tile.active { box-shadow: 0 0 0 1px currentColor, 0 12px 30px rgba(56,225,255,0.10); }
+.info-symbol { font-size: 1.45rem; font-weight: 900; line-height: 1; }
+.info-symbol.big { font-size: 2.6rem; }
+.info-name { font-weight: 700; line-height: 1.25; }
+.info-tile small { color: var(--muted); }
+.info-detail {
+  position: sticky; top: 92px;
+  background: linear-gradient(165deg, rgba(56,225,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+}
+.info-detail h3 { margin: 8px 0 2px; font-size: 1.5rem; }
+.info-cat-label { color: var(--gold); font-weight: 700; }
+.info-simple { font-size: 1.08rem; line-height: 1.65; }
+.info-real { color: var(--muted); line-height: 1.65; }
+.info-fact { color: var(--cyan); line-height: 1.6; }
+@media (max-width: 1100px) { .info-grid-wrap { grid-template-columns: 1fr; } .info-detail { position: static; } }
+
 .roadmap-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .roadmap-grid li {
   background: linear-gradient(180deg, var(--card-2), var(--card));
